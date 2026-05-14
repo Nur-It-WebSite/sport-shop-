@@ -2,8 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>APEX — Спортивная одежда</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>APEX — Спортивная одежда | Корзина и оплата</title>
+<!-- Telegram WebApp SDK -->
+<script src="https://telegram.org/js/telegram-web-app.js?56"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -16,11 +18,8 @@
     --gray-light: #888;
     --accent: #ff4433;
   }
-
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
   html { scroll-behavior: smooth; }
-
   body {
     font-family: 'Barlow', sans-serif;
     background: var(--black);
@@ -28,8 +27,6 @@
     overflow-x: hidden;
     cursor: none;
   }
-
-  /* CURSOR */
   .cursor {
     width: 12px; height: 12px;
     background: var(--accent);
@@ -38,12 +35,10 @@
     pointer-events: none;
     z-index: 9999;
     transform: translate(-50%, -50%);
-    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    transition: transform 0.1s, width 0.2s, height 0.2s;
     mix-blend-mode: difference;
   }
   .cursor.expanded { width: 40px; height: 40px; background: var(--white); }
-
-  /* NAV */
   nav {
     position: fixed; top: 0; left: 0; right: 0;
     z-index: 1000;
@@ -52,37 +47,13 @@
     transition: background 0.4s, padding 0.3s;
   }
   nav.scrolled { background: rgba(10,10,10,0.92); backdrop-filter: blur(12px); padding: 16px 60px; }
-
-  .nav-logo {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 2rem;
-    letter-spacing: 4px;
-    color: var(--white);
-    text-decoration: none;
-  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 4px; color: var(--white); text-decoration: none; }
   .nav-logo span { color: var(--accent); }
-
   .nav-links { display: flex; gap: 40px; list-style: none; }
-  .nav-links a {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.85rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gray-light);
-    text-decoration: none;
-    transition: color 0.2s;
-    position: relative;
-  }
-  .nav-links a::after {
-    content: '';
-    position: absolute; bottom: -4px; left: 0;
-    width: 0; height: 1px;
-    background: var(--accent);
-    transition: width 0.3s;
-  }
+  .nav-links a { font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-light); text-decoration: none; transition: color 0.2s; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--accent); transition: width 0.3s; }
   .nav-links a:hover { color: var(--white); }
   .nav-links a:hover::after { width: 100%; }
-
   .nav-cta {
     font-family: 'Barlow Condensed', sans-serif;
     font-size: 0.8rem;
@@ -93,1035 +64,367 @@
     border: none;
     padding: 10px 24px;
     cursor: none;
-    transition: background 0.2s, transform 0.2s;
-  }
-  .nav-cta:hover { background: var(--red-dark); transform: scale(1.04); }
-
-  /* HERO */
-  .hero {
-    height: 100vh;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    transition: background 0.2s;
     position: relative;
-    overflow: hidden;
   }
-
-  .hero-left {
-    display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 0 60px 80px;
-    position: relative; z-index: 2;
-  }
-
-  .hero-tag {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 20px;
-    opacity: 0;
-    animation: fadeUp 0.8s 0.3s forwards;
-  }
-
-  .hero-title {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(5rem, 10vw, 9rem);
-    line-height: 0.9;
-    letter-spacing: 2px;
-    opacity: 0;
-    animation: fadeUp 0.9s 0.5s forwards;
-  }
-  .hero-title span { color: var(--accent); display: block; }
-
-  .hero-sub {
-    font-size: 1rem;
-    color: var(--gray-light);
-    margin: 24px 0 40px;
-    max-width: 380px;
-    line-height: 1.7;
-    font-weight: 300;
-    opacity: 0;
-    animation: fadeUp 0.9s 0.7s forwards;
-  }
-
-  .hero-btns {
-    display: flex; gap: 16px;
-    opacity: 0;
-    animation: fadeUp 0.9s 0.9s forwards;
-  }
-
-  .btn-primary {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.85rem;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    background: var(--accent);
-    color: var(--white);
-    border: none;
-    padding: 16px 40px;
-    cursor: none;
-    transition: all 0.25s;
-    position: relative;
-    overflow: hidden;
-  }
-  .btn-primary::before {
-    content: '';
-    position: absolute; inset: 0;
+  .cart-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
     background: var(--white);
-    transform: translateX(-100%);
-    transition: transform 0.3s;
-    z-index: 0;
+    color: var(--black);
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    font-weight: bold;
   }
+  /* HERO */
+  .hero { height: 100vh; display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden; }
+  .hero-left { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 60px 80px; z-index: 2; }
+  .hero-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; opacity: 0; animation: fadeUp 0.8s 0.3s forwards; }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(5rem, 10vw, 9rem); line-height: 0.9; letter-spacing: 2px; opacity: 0; animation: fadeUp 0.9s 0.5s forwards; }
+  .hero-title span { color: var(--accent); display: block; }
+  .hero-sub { font-size: 1rem; color: var(--gray-light); margin: 24px 0 40px; max-width: 380px; line-height: 1.7; font-weight: 300; opacity: 0; animation: fadeUp 0.9s 0.7s forwards; }
+  .hero-btns { display: flex; gap: 16px; opacity: 0; animation: fadeUp 0.9s 0.9s forwards; }
+  .btn-primary { font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; letter-spacing: 3px; text-transform: uppercase; background: var(--accent); color: var(--white); border: none; padding: 16px 40px; cursor: none; transition: 0.25s; position: relative; overflow: hidden; }
+  .btn-primary::before { content: ''; position: absolute; inset: 0; background: var(--white); transform: translateX(-100%); transition: transform 0.3s; z-index: 0; }
   .btn-primary:hover::before { transform: translateX(0); }
   .btn-primary:hover { color: var(--black); }
   .btn-primary span { position: relative; z-index: 1; }
-
-  .btn-outline {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.85rem;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    background: transparent;
-    color: var(--white);
-    border: 1px solid rgba(245,240,235,0.3);
-    padding: 16px 40px;
-    cursor: none;
-    transition: all 0.25s;
-  }
-  .btn-outline:hover { border-color: var(--white); background: rgba(245,240,235,0.05); }
-
-  .hero-right {
-    position: relative; overflow: hidden;
-    opacity: 0;
-    animation: fadeIn 1.2s 0.4s forwards;
-  }
-
-  .hero-img-bg {
-    position: absolute; inset: 0;
-    background: linear-gradient(135deg, #1a0a08 0%, #2d1410 50%, #1a1a1a 100%);
-  }
-
-  .hero-number {
-    position: absolute;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 28vw;
-    color: rgba(255,68,51,0.04);
-    right: -40px; bottom: -60px;
-    line-height: 1;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  .hero-card {
-    position: absolute;
-    bottom: 60px; left: -40px;
-    background: var(--gray);
-    border-left: 3px solid var(--accent);
-    padding: 20px 28px;
-    z-index: 3;
-  }
-  .hero-card-num {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 2.2rem;
-    color: var(--accent);
-    line-height: 1;
-  }
-  .hero-card-label {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.7rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gray-light);
-    margin-top: 4px;
-  }
-
-  .hero-athlete {
-    position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
-  }
-
-  /* Силуэт атлета SVG */
-  .athlete-svg {
-    width: 70%; height: auto;
-    filter: drop-shadow(0 0 60px rgba(230,48,37,0.3));
-    animation: float 4s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-18px); }
-  }
-
-  /* TICKER */
-  .ticker {
-    background: var(--accent);
-    padding: 14px 0;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  .ticker-inner {
-    display: inline-block;
-    animation: ticker 20s linear infinite;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 1rem;
-    letter-spacing: 4px;
-    color: var(--white);
-  }
-  @keyframes ticker {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-
-  /* CATEGORIES */
+  .btn-outline { font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; letter-spacing: 3px; text-transform: uppercase; background: transparent; color: var(--white); border: 1px solid rgba(245,240,235,0.3); padding: 16px 40px; cursor: none; transition: 0.25s; }
+  .hero-right { position: relative; overflow: hidden; opacity: 0; animation: fadeIn 1.2s 0.4s forwards; }
+  .athlete-svg { width: 70%; height: auto; filter: drop-shadow(0 0 60px rgba(230,48,37,0.3)); animation: float 4s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-18px)} }
+  .ticker { background: var(--accent); padding: 14px 0; overflow: hidden; white-space: nowrap; }
+  .ticker-inner { display: inline-block; animation: ticker 20s linear infinite; font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 4px; }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
   .section { padding: 120px 60px; }
-  .section-tag {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 16px;
-  }
-  .section-title {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(3rem, 5vw, 5rem);
-    line-height: 1;
-    letter-spacing: 2px;
-    margin-bottom: 60px;
-  }
-
-  .categories-grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 2px;
-    height: 700px;
-  }
-
-  .cat-card {
-    position: relative;
-    overflow: hidden;
-    cursor: none;
-  }
-  .cat-card:first-child { grid-row: 1 / 3; }
-
-  .cat-bg {
-    position: absolute; inset: 0;
-    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-  .cat-card:hover .cat-bg { transform: scale(1.08); }
-
-  .cat-bg-1 { background: linear-gradient(160deg, #1a2030 0%, #0d1520 100%); }
-  .cat-bg-2 { background: linear-gradient(160deg, #201a10 0%, #151008 100%); }
-  .cat-bg-3 { background: linear-gradient(160deg, #1a0808 0%, #100505 100%); }
-  .cat-bg-4 { background: linear-gradient(160deg, #101a10 0%, #08100a 100%); }
-  .cat-bg-5 { background: linear-gradient(160deg, #1a1020 0%, #0d0815 100%); }
-
-  .cat-overlay {
-    position: absolute; inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
-    z-index: 1;
-  }
-
-  .cat-icon {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -60%);
-    font-size: 4rem;
-    opacity: 0.12;
-    transition: opacity 0.3s, transform 0.3s;
-    z-index: 0;
-  }
-  .cat-card:hover .cat-icon { opacity: 0.2; transform: translate(-50%, -65%) scale(1.1); }
-
-  .cat-content {
-    position: absolute; bottom: 0; left: 0; right: 0;
-    padding: 28px 32px;
-    z-index: 2;
-  }
-  .cat-name {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 2rem;
-    letter-spacing: 2px;
-  }
-  .cat-count {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gray-light);
-    margin-top: 6px;
-  }
-  .cat-arrow {
-    position: absolute; top: 24px; right: 24px;
-    width: 40px; height: 40px;
-    border: 1px solid rgba(255,255,255,0.2);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 2;
-    opacity: 0;
-    transform: translate(8px, -8px);
-    transition: opacity 0.3s, transform 0.3s;
-  }
-  .cat-card:hover .cat-arrow { opacity: 1; transform: translate(0, 0); }
-
-  /* PRODUCTS */
+  .section-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 5vw, 5rem); line-height: 1; letter-spacing: 2px; margin-bottom: 60px; }
   .products-section { background: var(--gray); padding: 120px 60px; }
-
-  .products-header {
-    display: flex; justify-content: space-between; align-items: flex-end;
-    margin-bottom: 60px;
-  }
-
-  .filter-tabs {
-    display: flex; gap: 4px;
-  }
-  .filter-tab {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.8rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    background: transparent;
-    color: var(--gray-light);
-    border: 1px solid var(--gray-mid);
-    padding: 10px 20px;
-    cursor: none;
-    transition: all 0.2s;
-  }
-  .filter-tab.active, .filter-tab:hover {
-    background: var(--accent);
-    color: var(--white);
-    border-color: var(--accent);
-  }
-
-  .products-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2px;
-  }
-
-  .product-card {
-    background: var(--black);
-    position: relative;
-    cursor: none;
-    transition: transform 0.3s;
-    overflow: hidden;
-  }
+  .products-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; flex-wrap: wrap; gap: 20px; }
+  .filter-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .filter-tab { font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; background: transparent; color: var(--gray-light); border: 1px solid var(--gray-mid); padding: 10px 20px; cursor: none; transition: 0.2s; }
+  .filter-tab.active, .filter-tab:hover { background: var(--accent); color: var(--white); border-color: var(--accent); }
+  .products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .product-card { background: var(--black); position: relative; cursor: none; transition: transform 0.3s; overflow: hidden; }
   .product-card:hover { transform: translateY(-6px); }
-
-  .product-img {
-    aspect-ratio: 3/4;
-    position: relative;
-    overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
-  }
-
-  .product-visual {
-    width: 100%; height: 100%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 5rem;
-    transition: transform 0.5s;
-    position: relative;
-  }
+  .product-img { aspect-ratio: 3/4; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .product-visual { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 5rem; transition: transform 0.5s; }
   .product-card:hover .product-visual { transform: scale(1.08); }
-
-  .product-badge {
-    position: absolute; top: 16px; left: 16px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.65rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    background: var(--accent);
-    color: var(--white);
-    padding: 5px 10px;
-    z-index: 2;
-  }
-
-  .product-quick {
-    position: absolute; bottom: 0; left: 0; right: 0;
-    background: var(--accent);
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--white);
-    padding: 14px;
-    text-align: center;
-    transform: translateY(100%);
-    transition: transform 0.3s;
-    border: none;
-    cursor: none;
-    width: 100%;
-  }
+  .product-badge { position: absolute; top: 16px; left: 16px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; letter-spacing: 2px; background: var(--accent); padding: 5px 10px; z-index: 2; }
+  .product-quick { position: absolute; bottom: 0; left: 0; right: 0; background: var(--accent); font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; padding: 14px; text-align: center; transform: translateY(100%); transition: transform 0.3s; border: none; cursor: none; width: 100%; }
   .product-card:hover .product-quick { transform: translateY(0); }
-
   .product-info { padding: 20px 20px 24px; }
-  .product-name {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 8px;
+  .product-name { font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .product-meta { display: flex; justify-content: space-between; align-items: center; }
+  .product-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; }
+  .product-price .old { font-size: 1rem; color: var(--gray-light); text-decoration: line-through; margin-right: 8px; }
+  /* CART MODAL */
+  .cart-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+    z-index: 2000; display: none; justify-content: center; align-items: center; cursor: pointer;
   }
-  .product-meta {
-    display: flex; justify-content: space-between; align-items: center;
+  .cart-modal {
+    background: var(--gray); width: 90%; max-width: 550px; max-height: 85vh; border-radius: 16px; overflow-y: auto;
+    cursor: default; border: 1px solid var(--gray-mid); padding: 30px; position: relative;
   }
-  .product-price {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 1.6rem;
-    letter-spacing: 1px;
-    color: var(--white);
+  .cart-modal h3 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; margin-bottom: 20px; }
+  .cart-items { max-height: 300px; overflow-y: auto; margin-bottom: 20px; border-top: 1px solid var(--gray-mid); border-bottom: 1px solid var(--gray-mid); }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--gray-mid); }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-weight: 600; }
+  .cart-item-price { font-size: 0.85rem; color: var(--accent); }
+  .cart-item-remove { background: none; border: none; color: var(--gray-light); font-size: 1.4rem; cursor: none; padding: 0 10px; transition: color 0.2s; }
+  .cart-item-remove:hover { color: var(--accent); }
+  .cart-total { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; text-align: right; margin: 20px 0; }
+  .checkout-form { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+  .checkout-form input, .checkout-form textarea {
+    background: var(--black); border: 1px solid var(--gray-mid); padding: 14px; color: var(--white);
+    font-family: 'Barlow', sans-serif; font-size: 0.9rem; border-radius: 8px; outline: none; transition: 0.2s;
   }
-  .product-price .old {
-    font-size: 1rem;
-    color: var(--gray-light);
-    text-decoration: line-through;
-    margin-right: 8px;
-  }
-  .product-colors { display: flex; gap: 6px; }
-  .color-dot {
-    width: 12px; height: 12px;
-    border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.2);
-  }
-
-  /* STATS */
-  .stats-section {
-    padding: 100px 60px;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2px;
-    background: var(--accent);
-  }
-  .stat-item {
-    padding: 40px 50px;
-    background: var(--accent);
-    position: relative;
-  }
-  .stat-item::after {
-    content: '';
-    position: absolute; right: 0; top: 20%; bottom: 20%;
-    width: 1px;
-    background: rgba(255,255,255,0.2);
-  }
-  .stat-item:last-child::after { display: none; }
-
-  .stat-num {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 4.5rem;
-    line-height: 1;
-    letter-spacing: 2px;
-    color: var(--white);
-  }
-  .stat-label {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.8rem;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.7);
-    margin-top: 8px;
-  }
-
-  /* FEATURES */
-  .features-section { padding: 120px 60px; }
-  .features-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-    margin-top: 60px;
-  }
-  .feature-item {
-    padding: 50px;
-    border: 1px solid var(--gray-mid);
-    transition: border-color 0.3s, background 0.3s;
-    cursor: default;
-  }
-  .feature-item:hover {
-    border-color: var(--accent);
-    background: rgba(255,68,51,0.03);
-  }
-  .feature-num {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 3.5rem;
-    color: rgba(255,68,51,0.2);
-    line-height: 1;
-    margin-bottom: 16px;
-    transition: color 0.3s;
-  }
-  .feature-item:hover .feature-num { color: var(--accent); }
-  .feature-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 1.3rem;
-    font-weight: 600;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-  }
-  .feature-text {
-    font-size: 0.92rem;
-    color: var(--gray-light);
-    line-height: 1.8;
-    font-weight: 300;
-  }
-
-  /* NEWSLETTER */
-  .newsletter {
-    background: var(--gray);
-    padding: 100px 60px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 80px;
-    align-items: center;
-  }
-  .newsletter-title {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 4rem;
-    line-height: 0.95;
-    letter-spacing: 2px;
-  }
-  .newsletter-title em { color: var(--accent); font-style: normal; }
-  .newsletter-sub {
-    font-size: 0.95rem;
-    color: var(--gray-light);
-    margin-top: 20px;
-    line-height: 1.7;
-    font-weight: 300;
-  }
-  .newsletter-form { display: flex; gap: 0; }
-  .newsletter-input {
-    flex: 1;
-    background: var(--black);
-    border: 1px solid var(--gray-mid);
-    border-right: none;
-    color: var(--white);
-    padding: 16px 24px;
-    font-family: 'Barlow', sans-serif;
-    font-size: 0.9rem;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .newsletter-input::placeholder { color: var(--gray-light); }
-  .newsletter-input:focus { border-color: var(--accent); }
-  .newsletter-btn {
-    background: var(--accent);
-    color: var(--white);
-    border: none;
-    padding: 16px 32px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.8rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    cursor: none;
+  .checkout-form input:focus, .checkout-form textarea:focus { border-color: var(--accent); }
+  .checkout-form textarea { resize: vertical; min-height: 70px; }
+  .btn-submit-order { background: var(--accent); border: none; padding: 16px; font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem; letter-spacing: 2px; text-transform: uppercase; color: white; cursor: none; border-radius: 8px; margin-top: 10px;
     transition: background 0.2s;
   }
-  .newsletter-btn:hover { background: var(--red-dark); }
-
-  /* FOOTER */
-  footer {
-    background: var(--black);
-    border-top: 1px solid var(--gray-mid);
-    padding: 80px 60px 40px;
-  }
-  .footer-grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 60px;
-    margin-bottom: 60px;
-  }
-  .footer-logo {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 2.5rem;
-    letter-spacing: 4px;
-    margin-bottom: 20px;
-    color: var(--white);
-  }
-  .footer-logo span { color: var(--accent); }
-  .footer-about {
-    font-size: 0.88rem;
-    color: var(--gray-light);
-    line-height: 1.8;
-    max-width: 280px;
-    font-weight: 300;
-  }
-  .footer-heading {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--white);
-    margin-bottom: 24px;
-  }
-  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-  .footer-links a {
-    font-size: 0.88rem;
-    color: var(--gray-light);
-    text-decoration: none;
-    transition: color 0.2s;
-    font-weight: 300;
-  }
-  .footer-links a:hover { color: var(--accent); }
-  .footer-bottom {
-    display: flex; justify-content: space-between; align-items: center;
-    padding-top: 40px;
-    border-top: 1px solid var(--gray-mid);
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gray-light);
-  }
-
-  /* ANIMATIONS */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  .reveal {
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 0.8s, transform 0.8s;
-  }
-  .reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* MOBILE HAMBURGER */
-  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
-  .hamburger span { display: block; width: 28px; height: 2px; background: var(--white); transition: all 0.3s; }
-
+  .btn-submit-order:hover { background: var(--red-dark); }
+  .close-cart { position: absolute; top: 15px; right: 20px; background: none; border: none; color: white; font-size: 28px; cursor: none; }
+  .empty-cart { text-align: center; padding: 30px; color: var(--gray-light); }
+  .stats-section { padding: 100px 60px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--accent); }
+  .stat-item { padding: 40px 50px; background: var(--accent); position: relative; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 4.5rem; line-height: 1; }
+  .features-section { padding: 120px 60px; }
+  .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 60px; }
+  .feature-item { padding: 50px; border: 1px solid var(--gray-mid); transition: 0.3s; }
+  .feature-item:hover { border-color: var(--accent); background: rgba(255,68,51,0.03); }
+  .newsletter { background: var(--gray); padding: 100px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .newsletter-title { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; line-height: 0.95; }
+  .newsletter-title em { color: var(--accent); font-style: normal; }
+  .newsletter-form { display: flex; }
+  .newsletter-input { flex: 1; background: var(--black); border: 1px solid var(--gray-mid); border-right: none; padding: 16px 24px; color: white; outline: none; }
+  .newsletter-btn { background: var(--accent); border: none; padding: 16px 32px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 2px; text-transform: uppercase; cursor: none; }
+  footer { background: var(--black); border-top: 1px solid var(--gray-mid); padding: 80px 60px 40px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s, transform 0.8s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @media (max-width: 900px) {
-    nav { padding: 20px 28px; }
-    nav.scrolled { padding: 14px 28px; }
-    .nav-links, .nav-cta { display: none; }
-    .hamburger { display: flex; }
-
-    .hero { grid-template-columns: 1fr; }
-    .hero-right { display: none; }
-    .hero-left { padding: 0 28px 60px; justify-content: flex-end; min-height: 100vh; }
-
-    .section, .products-section, .features-section { padding: 80px 28px; }
-    .categories-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; height: auto; }
-    .cat-card:first-child { grid-row: auto; }
-    .products-grid { grid-template-columns: 1fr 1fr; }
-    .stats-section { grid-template-columns: 1fr 1fr; padding: 60px 28px; }
-    .features-grid { grid-template-columns: 1fr; }
-    .newsletter { grid-template-columns: 1fr; gap: 40px; padding: 80px 28px; }
-    .footer-grid { grid-template-columns: 1fr 1fr; padding: 0; }
-    footer { padding: 60px 28px 30px; }
-    .products-header { flex-direction: column; align-items: flex-start; gap: 24px; }
+    nav { padding: 20px 28px; } .nav-links, .nav-cta .cart-badge { display: none; } .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; } .products-grid { grid-template-columns: 1fr 1fr; } .section, .products-section { padding: 80px 28px; }
+    .stats-section { grid-template-columns: 1fr 1fr; padding: 60px 28px; } .features-grid { grid-template-columns: 1fr; }
+    .newsletter { grid-template-columns: 1fr; } .footer-grid { grid-template-columns: 1fr 1fr; } .cart-modal { width: 95%; padding: 20px; }
   }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+  .hamburger span { width: 28px; height: 2px; background: var(--white); }
+  @media (max-width: 900px) { .hamburger { display: flex; } }
 </style>
 </head>
 <body>
-
 <div class="cursor" id="cursor"></div>
-
-<!-- NAV -->
 <nav id="navbar">
   <a href="#" class="nav-logo">APE<span>X</span></a>
-  <ul class="nav-links">
-    <li><a href="#categories">Категории</a></li>
-    <li><a href="#products">Коллекция</a></li>
-    <li><a href="#features">О нас</a></li>
-    <li><a href="#newsletter">Контакты</a></li>
-  </ul>
-  <button class="nav-cta">себет (0)</button>
-  <div class="hamburger">
-    <span></span><span></span><span></span>
-  </div>
+  <ul class="nav-links"><li><a href="#categories">Категории</a></li><li><a href="#products">Коллекция</a></li><li><a href="#features">О нас</a></li><li><a href="#newsletter">Контакты</a></li></ul>
+  <button class="nav-cta" id="openCartBtn">🛒 Корзина <span id="cartCountBadge" class="cart-badge">0</span></button>
+  <div class="hamburger"><span></span><span></span><span></span></div>
 </nav>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-left">
-    <div class="hero-tag">Коллекция 2025 / Весна–Лето</div>
-    <h1 class="hero-title">
-      Победа<br>
-      <span>начинается</span>
-      здесь
-    </h1>
-    <p class="hero-sub">Высокотехнологичная спортивная одежда для тех, кто не останавливается. Созданная для максимальной производительности.</p>
-    <div class="hero-btns">
-      <button class="btn-primary"><span>Смотреть коллекцию</span></button>
-      <button class="btn-outline">О бренде</button>
-    </div>
-  </div>
-  <div class="hero-right">
-    <div class="hero-img-bg"></div>
-    <div class="hero-number">X</div>
-    <div class="hero-athlete">
-      <!-- Стилизованный атлет -->
-      <svg class="athlete-svg" viewBox="0 0 300 520" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Голова -->
-        <ellipse cx="150" cy="60" rx="35" ry="40" fill="#2a1a18"/>
-        <!-- Шея -->
-        <rect x="138" y="95" width="24" height="20" fill="#2a1a18"/>
-        <!-- Торс (куртка) -->
-        <path d="M80 115 L100 108 L150 112 L200 108 L220 115 L225 230 L75 230 Z" fill="#1a1a2e"/>
-        <!-- Полоса на куртке -->
-        <path d="M80 115 L220 115 L222 130 L78 130 Z" fill="#e63025"/>
-        <!-- Логотип на груди -->
-        <text x="135" y="185" font-family="Arial" font-size="20" font-weight="bold" fill="#e63025">A</text>
-        <!-- Левая рука -->
-        <path d="M80 115 L45 200 L55 205 L92 130 Z" fill="#1a1a2e"/>
-        <ellipse cx="50" cy="205" rx="12" ry="14" fill="#2a1a18"/>
-        <!-- Правая рука -->
-        <path d="M220 115 L255 200 L245 205 L208 130 Z" fill="#1a1a2e"/>
-        <ellipse cx="250" cy="205" rx="12" ry="14" fill="#2a1a18"/>
-        <!-- Штаны -->
-        <path d="M90 230 L75 400 L120 400 L150 280 L180 400 L225 400 L210 230 Z" fill="#111122"/>
-        <!-- Полоса на штанах -->
-        <rect x="75" y="230" width="14" height="170" fill="#e63025" opacity="0.8"/>
-        <rect x="211" y="230" width="14" height="170" fill="#e63025" opacity="0.8"/>
-        <!-- Левая нога -->
-        <path d="M75 400 L68 460 L90 462 L120 400 Z" fill="#1a1a1a"/>
-        <!-- Правая нога -->
-        <path d="M225 400 L232 460 L210 462 L180 400 Z" fill="#1a1a1a"/>
-        <!-- Кроссовки -->
-        <path d="M50 460 L92 462 L95 480 L48 478 Z" fill="#e63025"/>
-        <path d="M208 462 L250 460 L252 478 L205 480 Z" fill="#e63025"/>
-        <!-- Свечение -->
-        <ellipse cx="150" cy="490" rx="100" ry="15" fill="#e63025" opacity="0.15"/>
-      </svg>
-    </div>
-    <div class="hero-card">
-      <div class="hero-card-num">500+</div>
-      <div class="hero-card-label">Товаров в наличии</div>
-    </div>
-  </div>
-</section>
+<!-- Hero Section -->
+<section class="hero"><div class="hero-left"><div class="hero-tag">Коллекция 2025 / Весна–Лето</div><h1 class="hero-title">Победа<br><span>начинается</span> здесь</h1><p class="hero-sub">Высокотехнологичная спортивная одежда для тех, кто не останавливается.</p><div class="hero-btns"><button class="btn-primary"><span>Смотреть коллекцию</span></button><button class="btn-outline">О бренде</button></div></div><div class="hero-right"><div class="hero-athlete"><svg class="athlete-svg" viewBox="0 0 300 520"><ellipse cx="150" cy="60" rx="35" ry="40" fill="#2a1a18"/><rect x="138" y="95" width="24" height="20" fill="#2a1a18"/><path d="M80 115 L100 108 L150 112 L200 108 L220 115 L225 230 L75 230Z" fill="#1a1a2e"/><path d="M80 115 L220 115 L222 130 L78 130Z" fill="#e63025"/><text x="135" y="185" font-family="Arial" font-size="20" fill="#e63025" font-weight="bold">A</text><path d="M80 115 L45 200 L55 205 L92 130Z" fill="#1a1a2e"/><ellipse cx="50" cy="205" rx="12" ry="14" fill="#2a1a18"/><path d="M220 115 L255 200 L245 205 L208 130Z" fill="#1a1a2e"/><ellipse cx="250" cy="205" rx="12" ry="14" fill="#2a1a18"/><path d="M90 230 L75 400 L120 400 L150 280 L180 400 L225 400 L210 230Z" fill="#111122"/><rect x="75" y="230" width="14" height="170" fill="#e63025" opacity="0.8"/><rect x="211" y="230" width="14" height="170" fill="#e63025" opacity="0.8"/><path d="M75 400 L68 460 L90 462 L120 400Z" fill="#1a1a1a"/><path d="M225 400 L232 460 L210 462 L180 400Z" fill="#1a1a1a"/><path d="M50 460 L92 462 L95 480 L48 478Z" fill="#e63025"/><path d="M208 462 L250 460 L252 478 L205 480Z" fill="#e63025"/></svg></div><div class="hero-card"><div class="hero-card-num">500+</div><div class="hero-card-label">Товаров в наличии</div></div></div></section>
+<div class="ticker"><div class="ticker-inner">APEX SPORT &nbsp;•&nbsp; НОВАЯ КОЛЛЕКЦИЯ &nbsp;•&nbsp; ДОСТАВКА ПО КР &nbsp;•&nbsp; PREMIUM QUALITY &nbsp;•&nbsp;</div></div>
 
-<!-- TICKER -->
-<div class="ticker">
-  <div class="ticker-inner">
-    APEX SPORT &nbsp;•&nbsp; НОВАЯ КОЛЛЕКЦИЯ &nbsp;•&nbsp; ДОСТАВКА ПО КР &nbsp;•&nbsp; PREMIUM QUALITY &nbsp;•&nbsp; APEX SPORT &nbsp;•&nbsp; НОВАЯ КОЛЛЕКЦИЯ &nbsp;•&nbsp; ДОСТАВКА ПО КР &nbsp;•&nbsp; PREMIUM QUALITY &nbsp;•&nbsp; APEX SPORT &nbsp;•&nbsp; НОВАЯ КОЛЛЕКЦИЯ &nbsp;•&nbsp; ДОСТАВКА ПО КР &nbsp;•&nbsp; PREMIUM QUALITY &nbsp;•&nbsp;
+<!-- Categories -->
+<section class="section" id="categories"><div class="section-tag reveal">— Категории товаров</div><h2 class="section-title reveal">Найди<br>своё</h2><div class="categories-grid" style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:2px; height:auto; margin-top:20px;"><div class="cat-card" style="background:#111;padding:60px 20px;text-align:center;">🏃 Беговое</div><div class="cat-card" style="background:#111;padding:60px 20px;text-align:center;">💪 Тренажёрный зал</div><div class="cat-card" style="background:#111;padding:60px 20px;text-align:center;">⚽ Командный</div><div class="cat-card" style="background:#111;padding:60px 20px;text-align:center;">🧘 Йога</div><div class="cat-card" style="background:#111;padding:60px 20px;text-align:center;">🏔 Аутдор</div></div></section>
+
+<!-- Products -->
+<section class="products-section" id="products"><div class="products-header reveal"><div><div class="section-tag">— Хиты продаж</div><h2 class="section-title" style="margin-bottom:0">Топ коллекция</h2></div><div class="filter-tabs"><button class="filter-tab active" data-filter="all">Все</button><button class="filter-tab" data-filter="men">Мужское</button><button class="filter-tab" data-filter="women">Женское</button><button class="filter-tab" data-filter="sale">Скидки</button></div></div><div class="products-grid reveal" id="productsGrid"></div></section>
+
+<!-- Stats -->
+<div class="stats-section"><div class="stat-item reveal"><div class="stat-num" data-target="15000">0</div><div class="stat-label">Довольных клиентов</div></div><div class="stat-item reveal"><div class="stat-num" data-target="500">0</div><div class="stat-label">Товаров в каталоге</div></div><div class="stat-item reveal"><div class="stat-num" data-target="8">0</div><div class="stat-label">Лет на рынке</div></div><div class="stat-item reveal"><div class="stat-num" data-target="99">0</div><div class="stat-label">% позитивных отзывов</div></div></div>
+
+<section class="features-section" id="features"><div class="section-tag reveal">— Почему APEX</div><h2 class="section-title reveal">Наши преимущества</h2><div class="features-grid"><div class="feature-item"><div class="feature-num">01</div><div class="feature-title">Технологичные материалы</div><p class="feature-text">Инновационные ткани DryFit Pro.</p></div><div class="feature-item"><div class="feature-num">02</div><div class="feature-title">Эргономичный крой</div><p class="feature-text">Разработано с профессионалами.</p></div><div class="feature-item"><div class="feature-num">03</div><div class="feature-title">Быстрая доставка</div><p class="feature-text">По Кыргызстану 1–3 дня.</p></div><div class="feature-item"><div class="feature-num">04</div><div class="feature-title">Гарантия качества</div><p class="feature-text">30 дней возврата.</p></div></div></section>
+
+<!-- Newsletter -->
+<section class="newsletter" id="newsletter"><div><h2 class="newsletter-title">Будь в курсе <em>новинок</em></h2><p class="newsletter-sub">Подпишись на рассылку.</p></div><div><div class="newsletter-form"><input class="newsletter-input" id="emailInput" placeholder="Твой email"><button class="newsletter-btn" id="subscribeBtn">Подписаться</button></div></div></section>
+
+<footer><div class="footer-grid"><div><div class="footer-logo">APE<span>X</span></div><p class="footer-about">Спортивная одежда нового поколения.</p></div><div><div class="footer-heading">Каталог</div><ul class="footer-links"><li><a href="#">Мужское</a></li><li><a href="#">Женское</a></li></ul></div><div><div class="footer-heading">Компания</div><ul class="footer-links"><li><a href="#">О нас</a></li><li><a href="#">Блог</a></li></ul></div><div><div class="footer-heading">Помощь</div><ul class="footer-links"><li><a href="#">Доставка</a></li><li><a href="#">Возврат</a></li></ul></div></div><div class="footer-bottom"><span>© 2025 APEX Sport</span><span>Бишкек, Кыргызстан</span></div></footer>
+
+<!-- CART MODAL -->
+<div id="cartModal" class="cart-overlay">
+  <div class="cart-modal">
+    <button class="close-cart" id="closeCartBtn">&times;</button>
+    <h3>🛍️ Ваша корзина</h3>
+    <div id="cartItemsList" class="cart-items"></div>
+    <div id="cartTotal" class="cart-total">Итого: 0 ₸</div>
+    <form id="orderForm" class="checkout-form">
+      <input type="text" id="customerName" placeholder="Ваше имя *" required>
+      <input type="tel" id="customerPhone" placeholder="Номер телефона *" required>
+      <textarea id="customerAddress" placeholder="Адрес доставки (город, улица, дом) *" required></textarea>
+      <button type="submit" class="btn-submit-order">✅ Оформить заказ и отправить</button>
+    </form>
+    <div id="formMessage" style="margin-top:12px; font-size:0.8rem; color:var(--gray-light); text-align:center;"></div>
   </div>
 </div>
-
-<!-- CATEGORIES -->
-<section class="section" id="categories">
-  <div class="section-tag reveal">— Категории товаров</div>
-  <h2 class="section-title reveal">Найди<br>своё</h2>
-
-  <div class="categories-grid reveal">
-    <div class="cat-card">
-      <div class="cat-bg cat-bg-1"></div>
-      <div class="cat-overlay"></div>
-      <div class="cat-icon">🏃</div>
-      <div class="cat-arrow">→</div>
-      <div class="cat-content">
-        <div class="cat-name">Беговое</div>
-        <div class="cat-count">128 позиций</div>
-      </div>
-    </div>
-    <div class="cat-card">
-      <div class="cat-bg cat-bg-2"></div>
-      <div class="cat-overlay"></div>
-      <div class="cat-icon">💪</div>
-      <div class="cat-arrow">→</div>
-      <div class="cat-content">
-        <div class="cat-name">Тренажёрный зал</div>
-        <div class="cat-count">94 позиции</div>
-      </div>
-    </div>
-    <div class="cat-card">
-      <div class="cat-bg cat-bg-3"></div>
-      <div class="cat-overlay"></div>
-      <div class="cat-icon">⚽</div>
-      <div class="cat-arrow">→</div>
-      <div class="cat-content">
-        <div class="cat-name">Командный спорт</div>
-        <div class="cat-count">76 позиций</div>
-      </div>
-    </div>
-    <div class="cat-card">
-      <div class="cat-bg cat-bg-4"></div>
-      <div class="cat-overlay"></div>
-      <div class="cat-icon">🧘</div>
-      <div class="cat-arrow">→</div>
-      <div class="cat-content">
-        <div class="cat-name">Йога & Пилатес</div>
-        <div class="cat-count">62 позиции</div>
-      </div>
-    </div>
-    <div class="cat-card">
-      <div class="cat-bg cat-bg-5"></div>
-      <div class="cat-overlay"></div>
-      <div class="cat-icon">🏔</div>
-      <div class="cat-arrow">→</div>
-      <div class="cat-content">
-        <div class="cat-name">Аутдор</div>
-        <div class="cat-count">55 позиций</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PRODUCTS -->
-<section class="products-section" id="products">
-  <div class="products-header reveal">
-    <div>
-      <div class="section-tag">— Хиты продаж</div>
-      <h2 class="section-title" style="margin-bottom:0">Топ коллекция</h2>
-    </div>
-    <div class="filter-tabs">
-      <button class="filter-tab active" onclick="filterProducts(this,'all')">Все</button>
-      <button class="filter-tab" onclick="filterProducts(this,'men')">Мужское</button>
-      <button class="filter-tab" onclick="filterProducts(this,'women')">Женское</button>
-      <button class="filter-tab" onclick="filterProducts(this,'sale')">Скидки</button>
-    </div>
-  </div>
-
-  <div class="products-grid reveal" id="productsGrid">
-    <!-- генерируется JS -->
-  </div>
-</section>
-
-<!-- STATS -->
-<div class="stats-section">
-  <div class="stat-item reveal">
-    <div class="stat-num" data-target="15000">0</div>
-    <div class="stat-label">Довольных клиентов</div>
-  </div>
-  <div class="stat-item reveal">
-    <div class="stat-num" data-target="500">0</div>
-    <div class="stat-label">Товаров в каталоге</div>
-  </div>
-  <div class="stat-item reveal">
-    <div class="stat-num" data-target="8">0</div>
-    <div class="stat-label">Лет на рынке</div>
-  </div>
-  <div class="stat-item reveal">
-    <div class="stat-num" data-target="99">0</div>
-    <div class="stat-label">% позитивных отзывов</div>
-  </div>
-</div>
-
-<!-- FEATURES -->
-<section class="features-section" id="features">
-  <div class="section-tag reveal">— Почему APEX</div>
-  <h2 class="section-title reveal">Наши<br>преимущества</h2>
-  <div class="features-grid">
-    <div class="feature-item reveal">
-      <div class="feature-num">01</div>
-      <div class="feature-title">Технологичные материалы</div>
-      <p class="feature-text">Используем только инновационные ткани с технологией влагоотведения DryFit Pro и UV-защитой UPF 50+. Каждый шов выдерживает интенсивные тренировки.</p>
-    </div>
-    <div class="feature-item reveal">
-      <div class="feature-num">02</div>
-      <div class="feature-title">Эргономичный крой</div>
-      <p class="feature-text">Разработано совместно с профессиональными спортсменами. Анатомический крой обеспечивает свободу движений без ограничений.</p>
-    </div>
-    <div class="feature-item reveal">
-      <div class="feature-num">03</div>
-      <div class="feature-title">Быстрая доставка</div>
-      <p class="feature-text">Доставляем по всему Кыргызстану за 1–3 дня. Курьерская доставка по Бишкеку в день заказа при оформлении до 14:00.</p>
-    </div>
-    <div class="feature-item reveal">
-      <div class="feature-num">04</div>
-      <div class="feature-title">Гарантия качества</div>
-      <p class="feature-text">30-дневный возврат без объяснения причин. Гарантия на все изделия 12 месяцев. Мы уверены в каждом продукте.</p>
-    </div>
-  </div>
-</section>
-
-<!-- NEWSLETTER -->
-<section class="newsletter" id="newsletter">
-  <div class="reveal">
-    <h2 class="newsletter-title">Будь в<br>курсе <em>новинок</em></h2>
-    <p class="newsletter-sub">Подпишись на рассылку и первым узнавай о новых коллекциях, акциях и эксклюзивных предложениях только для подписчиков.</p>
-  </div>
-  <div class="reveal">
-    <div class="newsletter-form">
-      <input class="newsletter-input" type="email" placeholder="Твой email адрес">
-      <button class="newsletter-btn">Подписаться</button>
-    </div>
-    <p style="font-size:0.78rem;color:var(--gray-light);margin-top:14px;font-weight:300;">Без спама. Отписка в любой момент.</p>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-grid">
-    <div>
-      <div class="footer-logo">APE<span>X</span></div>
-      <p class="footer-about">Спортивная одежда нового поколения. Созданная для тех, кто ставит себе максимальные цели и не останавливается на достигнутом.</p>
-    </div>
-    <div>
-      <div class="footer-heading">Каталог</div>
-      <ul class="footer-links">
-        <li><a href="#">Мужская одежда</a></li>
-        <li><a href="#">Женская одежда</a></li>
-        <li><a href="#">Аксессуары</a></li>
-        <li><a href="#">Новинки</a></li>
-        <li><a href="#">Распродажа</a></li>
-      </ul>
-    </div>
-    <div>
-      <div class="footer-heading">Компания</div>
-      <ul class="footer-links">
-        <li><a href="#">О нас</a></li>
-        <li><a href="#">Блог</a></li>
-        <li><a href="#">Карьера</a></li>
-        <li><a href="#">Партнёрство</a></li>
-        <li><a href="#">Пресс-кит</a></li>
-      </ul>
-    </div>
-    <div>
-      <div class="footer-heading">Помощь</div>
-      <ul class="footer-links">
-        <li><a href="#">Доставка</a></li>
-        <li><a href="#">Возврат</a></li>
-        <li><a href="#">Размерная сетка</a></li>
-        <li><a href="#">FAQ</a></li>
-        <li><a href="#">Связаться с нами</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2025 APEX Sport. Все права защищены.</span>
-    <span>Бишкек, Кыргызстан</span>
-  </div>
-</footer>
 
 <script>
-  // CUSTOM CURSOR
-  const cursor = document.getElementById('cursor');
-  document.addEventListener('mousemove', e => {
-    cursor.style.left = e.clientX + 'px';
-    cursor.style.top = e.clientY + 'px';
-  });
-  document.querySelectorAll('a, button, .cat-card, .product-card, .feature-item').forEach(el => {
-    el.addEventListener('mouseenter', () => cursor.classList.add('expanded'));
-    el.addEventListener('mouseleave', () => cursor.classList.remove('expanded'));
-  });
-
-  // NAV SCROLL
-  const navbar = document.getElementById('navbar');
-  window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 60);
-  });
-
-  // PRODUCTS DATA
+  const Telegram = window.Telegram?.WebApp;
+  if(Telegram){ Telegram.ready(); Telegram.expand(); }
+  // Products data
   const products = [
-    { id:1, name:'Pro Run Jacket', price:'4 990', old:'6 990', emoji:'🧥', colors:['#e63025','#1a1a2e','#111'], badge:'Хит', cat:'men' },
-    { id:2, name:'Flex Training Tee', price:'1 890', old:null, emoji:'👕', colors:['#fff','#e63025'], badge:null, cat:'men' },
-    { id:3, name:'Speed Shorts', price:'2 490', old:'3 200', emoji:'🩳', colors:['#111','#2a4a2a'], badge:'Sale', cat:'women' },
-    { id:4, name:'Power Leggings', price:'3 290', old:null, emoji:'👖', colors:['#1a1a2e','#e63025','#444'], badge:'Новинка', cat:'women' },
-    { id:5, name:'Alpha Hoodie', price:'5 490', old:'7 000', emoji:'🧣', colors:['#333','#e63025'], badge:'Sale', cat:'men', sale:true },
-    { id:6, name:'Sport Bra Elite', price:'2 190', old:null, emoji:'🎽', colors:['#ff6b9d','#1a1a2e'], badge:null, cat:'women' },
-    { id:7, name:'Trail Cargo Pants', price:'4 290', old:'5 500', emoji:'👟', colors:['#4a3a1a','#1a2a1a'], badge:'Sale', cat:'men', sale:true },
-    { id:8, name:'Zen Yoga Set', price:'3 790', old:null, emoji:'🧘', colors:['#9b59b6','#fff','#e63025'], badge:'Новинка', cat:'women' },
+    { id:1, name:'Pro Run Jacket', price:4990, old:6990, emoji:'🧥', badge:'Хит', cat:'men' },
+    { id:2, name:'Flex Training Tee', price:1890, old:null, emoji:'👕', badge:null, cat:'men' },
+    { id:3, name:'Speed Shorts', price:2490, old:3200, emoji:'🩳', badge:'Sale', cat:'women' },
+    { id:4, name:'Power Leggings', price:3290, old:null, emoji:'👖', badge:'Новинка', cat:'women' },
+    { id:5, name:'Alpha Hoodie', price:5490, old:7000, emoji:'🧣', badge:'Sale', cat:'men' },
+    { id:6, name:'Sport Bra Elite', price:2190, old:null, emoji:'🎽', badge:null, cat:'women' },
+    { id:7, name:'Trail Cargo Pants', price:4290, old:5500, emoji:'👟', badge:'Sale', cat:'men' },
+    { id:8, name:'Zen Yoga Set', price:3790, old:null, emoji:'🧘', badge:'Новинка', cat:'women' }
   ];
-
-  function renderProducts(filter = 'all') {
+  let cart = JSON.parse(localStorage.getItem('apex_cart')) || [];
+  function saveCart(){ localStorage.setItem('apex_cart', JSON.stringify(cart)); updateCartUI(); }
+  function updateCartUI(){
+    const badge = document.getElementById('cartCountBadge');
+    const totalItems = cart.reduce((sum,item)=>sum+item.qty,0);
+    if(badge) badge.innerText = totalItems;
+    renderCartModal();
+  }
+  function renderCartModal(){
+    const container = document.getElementById('cartItemsList');
+    const totalEl = document.getElementById('cartTotal');
+    if(!container) return;
+    if(cart.length===0){
+      container.innerHTML = '<div class="empty-cart">Корзина пуста. Добавьте товары!</div>';
+      if(totalEl) totalEl.innerHTML = 'Итого: 0 ₸';
+      return;
+    }
+    let html = '';
+    let total = 0;
+    cart.forEach((item, idx) => {
+      const subtotal = item.price * item.qty;
+      total += subtotal;
+      html += `<div class="cart-item">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">${item.price} ₸ x ${item.qty} = ${subtotal} ₸</div>
+        </div>
+        <button class="cart-item-remove" data-idx="${idx}">🗑️</button>
+      </div>`;
+    });
+    container.innerHTML = html;
+    totalEl.innerHTML = `Итого: ${total.toLocaleString()} ₸`;
+    document.querySelectorAll('.cart-item-remove').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = parseInt(btn.dataset.idx);
+        cart.splice(idx,1);
+        saveCart();
+        renderCartModal();
+      });
+    });
+  }
+  function addToCart(product){
+    const exist = cart.find(p=>p.id===product.id);
+    if(exist) exist.qty++;
+    else cart.push({...product, qty:1});
+    saveCart();
+  }
+  // render products
+  function renderProducts(filter='all'){
     const grid = document.getElementById('productsGrid');
-    const filtered = filter === 'all' ? products :
-      filter === 'sale' ? products.filter(p => p.badge === 'Sale') :
-      products.filter(p => p.cat === filter);
-
+    const filtered = filter==='all' ? products : filter==='sale' ? products.filter(p=>p.badge==='Sale') : products.filter(p=>p.cat===filter);
     grid.innerHTML = filtered.map(p => `
-      <div class="product-card">
+      <div class="product-card" data-id="${p.id}" data-name="${p.name}" data-price="${p.price}">
         <div class="product-img">
           ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
-          <div class="product-visual" style="background:linear-gradient(135deg,#111 0%,#1a1a1a 100%)">
-            <span style="font-size:5rem">${p.emoji}</span>
-          </div>
-          <button class="product-quick">В корзину</button>
+          <div class="product-visual" style="background:#111"><span style="font-size:5rem">${p.emoji}</span></div>
+          <button class="product-quick addToCartBtn" data-id="${p.id}">В корзину</button>
         </div>
         <div class="product-info">
           <div class="product-name">${p.name}</div>
-          <div class="product-meta">
-            <div class="product-price">
-              ${p.old ? `<span class="old">${p.old} ₸</span>` : ''}${p.price} ₸
-            </div>
-            <div class="product-colors">
-              ${p.colors.map(c => `<div class="color-dot" style="background:${c}"></div>`).join('')}
-            </div>
-          </div>
+          <div class="product-meta"><div class="product-price">${p.old ? `<span class="old">${p.old} ₸</span>` : ''}${p.price.toLocaleString()} ₸</div></div>
         </div>
       </div>
     `).join('');
-  }
-
-  function filterProducts(btn, filter) {
-    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    renderProducts(filter);
-  }
-
-  renderProducts();
-
-  // SCROLL REVEAL
-  const reveals = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 80);
-      }
+    document.querySelectorAll('.addToCartBtn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = parseInt(btn.dataset.id);
+        const prod = products.find(p=>p.id===id);
+        if(prod) addToCart(prod);
+        btn.textContent = '✓ Добавлено';
+        btn.style.background = '#2a7a2a';
+        setTimeout(()=>{ btn.textContent = 'В корзину'; btn.style.background = ''; }, 1000);
+      });
     });
-  }, { threshold: 0.1 });
-  reveals.forEach(el => observer.observe(el));
-
-  // COUNTER ANIMATION
-  function animateCounter(el) {
-    const target = parseInt(el.dataset.target);
-    const duration = 1800;
-    const start = performance.now();
-    const update = (now) => {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = Math.floor(eased * target).toLocaleString('ru');
-      if (progress < 1) requestAnimationFrame(update);
-      else el.textContent = target.toLocaleString('ru');
-    };
-    requestAnimationFrame(update);
   }
-
+  renderProducts();
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts(btn.dataset.filter);
+    });
+  });
+  
+  // Cart Modal logic
+  const modal = document.getElementById('cartModal');
+  const openBtn = document.getElementById('openCartBtn');
+  const closeBtn = document.getElementById('closeCartBtn');
+  openBtn.addEventListener('click', () => { renderCartModal(); modal.style.display = 'flex'; });
+  closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+  modal.addEventListener('click', (e) => { if(e.target === modal) modal.style.display = 'none'; });
+  
+  // BOT CONFIG
+  const BOT_TOKEN = '8624450511:AAHvjhoVcDzxJIJ6xhpeBF_0YBxoEjeSwNs';
+  const CHAT_ID = '7994163787';
+  function sendToBot(messageText){
+    if(!Telegram && !messageText) return;
+    fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CHAT_ID, text: messageText, parse_mode: 'HTML' })
+    }).catch(err => console.warn('TG send error', err));
+  }
+  // Order submit
+  const orderForm = document.getElementById('orderForm');
+  const formMsg = document.getElementById('formMessage');
+  orderForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('customerName').value.trim();
+    const phone = document.getElementById('customerPhone').value.trim();
+    const address = document.getElementById('customerAddress').value.trim();
+    if(!name || !phone || !address){
+      formMsg.innerText = '❌ Заполните все поля!';
+      formMsg.style.color = 'var(--accent)';
+      return;
+    }
+    if(cart.length === 0){
+      formMsg.innerText = '❌ Корзина пуста, добавьте товары';
+      return;
+    }
+    let orderDetails = '🛒 <b>НОВЫЙ ЗАКАЗ APEX</b>\n';
+    orderDetails += `👤 Имя: ${name}\n`;
+    orderDetails += `📞 Телефон: ${phone}\n`;
+    orderDetails += `🏠 Адрес: ${address}\n`;
+    orderDetails += `📦 Товары:\n`;
+    let totalSum = 0;
+    cart.forEach(item => {
+      orderDetails += `   • ${item.name} — ${item.price} ₸ x ${item.qty} = ${item.price*item.qty} ₸\n`;
+      totalSum += item.price * item.qty;
+    });
+    orderDetails += `💰 <b>ИТОГО: ${totalSum.toLocaleString()} ₸</b>\n`;
+    orderDetails += `⏱ ${new Date().toLocaleString()}`;
+    sendToBot(orderDetails);
+    // Also send to user if in Telegram
+    if(Telegram){
+      Telegram.showAlert(`Заказ оформлен! Наш менеджер свяжется с вами в ближайшее время. Сумма: ${totalSum.toLocaleString()} ₸`);
+    }
+    formMsg.innerText = '✅ Заказ отправлен! Менеджер свяжется с вами.';
+    formMsg.style.color = '#2a7a2a';
+    // Clear cart
+    cart = [];
+    saveCart();
+    renderCartModal();
+    orderForm.reset();
+    setTimeout(() => { modal.style.display = 'none'; formMsg.innerText = ''; }, 2500);
+  });
+  
+  // Newsletter subscribe
+  document.getElementById('subscribeBtn')?.addEventListener('click', () => {
+    const email = document.getElementById('emailInput').value.trim();
+    if(!email.includes('@')){ alert('Введите корректный email'); return; }
+    sendToBot(`📧 Новая подписка: ${email}`);
+    alert('Спасибо за подписку!');
+    document.getElementById('emailInput').value = '';
+  });
+  
+  // Cursor & reveal
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => { cursor.style.left = e.clientX+'px'; cursor.style.top = e.clientY+'px'; });
+  document.querySelectorAll('a, button, .cat-card, .product-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expanded'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expanded'));
+  });
+  window.addEventListener('scroll', () => { document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60); });
+  const reveals = document.querySelectorAll('.reveal');
+  new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && e.target.classList.add('visible')), {threshold:0.1}).observeMany = (els) => els.forEach(el => this.observe(el));
+  reveals.forEach(el => new IntersectionObserver(([entry]) => { if(entry.isIntersecting) entry.target.classList.add('visible'); }, {threshold:0.1}).observe(el));
+  // Counter
   const statObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.querySelectorAll('[data-target]').forEach(animateCounter);
+      if(entry.isIntersecting){
+        entry.target.querySelectorAll('[data-target]').forEach(el => {
+          const target = parseInt(el.dataset.target);
+          let current = 0; const step = Math.ceil(target/50);
+          const timer = setInterval(() => { current += step; if(current>=target){ el.innerText = target.toLocaleString(); clearInterval(timer); } else el.innerText = current.toLocaleString(); }, 30);
+        });
         statObserver.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.3 });
-  document.querySelector('.stats-section') && statObserver.observe(document.querySelector('.stats-section'));
-
-  // NEWSLETTER
-  document.querySelector('.newsletter-btn').addEventListener('click', function() {
-    const input = document.querySelector('.newsletter-input');
-    if (input.value.includes('@')) {
-      this.textContent = 'Готово ✓';
-      this.style.background = '#2a7a2a';
-      input.value = '';
-      setTimeout(() => { this.textContent = 'Подписаться'; this.style.background = ''; }, 3000);
-    } else {
-      input.style.borderColor = 'var(--accent)';
-      input.placeholder = 'Введи корректный email';
-      setTimeout(() => { input.style.borderColor = ''; input.placeholder = 'Твой email адрес'; }, 2000);
-    }
-  });
-
-  // CART
-  let cartCount = 0;
-  document.addEventListener('click', e => {
-    if (e.target.classList.contains('product-quick')) {
-      cartCount++;
-      document.querySelector('.nav-cta').textContent = `Корзина (${cartCount})`;
-      e.target.textContent = 'Добавлено ✓';
-      e.target.style.background = '#2a7a2a';
-      setTimeout(() => { e.target.textContent = 'В корзину'; e.target.style.background = ''; }, 1500);
-    }
-  });
+  }, {threshold:0.3});
+  const statsSec = document.querySelector('.stats-section');
+  if(statsSec) statObserver.observe(statsSec);
+  updateCartUI();
 </script>
 </body>
 </html>
